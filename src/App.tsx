@@ -1,6 +1,7 @@
-import  { useState, useEffect } from "react";
+import  { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-const levels = [
+// Typelar
+   const levels: Level[] = [
   {
     name: "Beginner",
     questions: [
@@ -23,7 +24,7 @@ const levels = [
         answer: 1,
       },
       {
-        question: "HTMlda style berish usullarni nec hil ?",
+        question: "HTMlda style berish usullarni nech hil ?",
         options: ["4", "2", "3"],
         answer: 2,
       },
@@ -59,7 +60,7 @@ const levels = [
       {
         question: "Virtual DOM nima uchun kerak?",
         options: [
-          "Virtual DOMda: avval taqqoslash (diffing) qilinadi, faqat o‘zgargan joygina yangilanadi → tezroq.",
+          "Virtual DOMda: faqat o‘zgargan joygina yangilanadi → tezroq.",
           "CSS qo‘shish",
           "API chaqirish",
         ],
@@ -68,7 +69,7 @@ const levels = [
       {
         question: "Reactda portal nima uchun ishlatiladi?",
         options: ["Modal yaratish", "API bilan ishlash", "Router sozlash"],
-        answer: 0
+        answer: 0,
       },
       {
         question: "useEffect hook nma qiladi?",
@@ -83,20 +84,39 @@ const levels = [
   },
 ];
 
+
+type Question = {
+  question: string;
+  options: string[];
+  answer: number;
+};
+
+type Level = {
+  name: string;
+  questions: Question[];
+};
+
+
+
 export default function QuizGame() {
   const [gameStarted, setGameStarted] = useState(false);
-  const [level, setLevel] = useState(0);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(30);
+  const [level, setLevel] = useState<number>(0);
+  const [questionIndex, setQuestionIndex] = useState<number>(0);
+  const [score, setScore] = useState<number>(0);
+  const [timeLeft, setTimeLeft] = useState<number>(30);
   const [isFinished, setIsFinished] = useState(false);
 
-  const currentLevel = levels[level];
-  const currentQuestion = currentLevel.questions[questionIndex];
+const currentLevel: Level | null = levels[level] ?? null;
+const currentQuestion: Question | null =
+  currentLevel?.questions?.[questionIndex] ?? null;
 
-  const correctSound = new Audio("/sounds/correct.mp3");
-  const wrongSound = new Audio("/sounds/wrong.mp3");
-  const finishSound = new Audio("/sounds/finish.mp3");
+
+
+
+
+const correctSound = useMemo(() => new Audio("/sounds/correct.mp3"), []);
+const wrongSound = useMemo(() => new Audio("/sounds/wrong.mp3"), []);
+const finishSound = useMemo(() => new Audio("/sounds/finish.mp3"), []);
 
   useEffect(() => {
     if (gameStarted && timeLeft > 0 && !isFinished) {
@@ -107,7 +127,7 @@ export default function QuizGame() {
     }
   }, [timeLeft, gameStarted, isFinished]);
 
-  const handleAnswer = (index) => {
+  const handleAnswer = (index:number) => {
     if (index === currentQuestion.answer) {
       setScore(score + 1);
       correctSound.play();
@@ -136,7 +156,7 @@ export default function QuizGame() {
     setIsFinished(false);
   };
 
-  const handleStartGame = (selectedLevel) => {
+  const handleStartGame = (selectedLevel:number) => {
     setLevel(selectedLevel);
     setGameStarted(true);
   };
@@ -174,7 +194,7 @@ export default function QuizGame() {
           className="w-full max-w-xl bg-white text-black rounded-2xl shadow-lg p-6"
         >
           <h2 className="text-2xl font-bold mb-4 text-center">
-            Level: {currentLevel.name}
+            Level: {currentLevel?.name ?? "Unknown" }
           </h2>
 
           <div className="h-3 bg-gray-300 rounded-full mb-4">
@@ -193,11 +213,11 @@ export default function QuizGame() {
           </div>
 
           <h3 className="text-md font-semibold mb-4">
-            {currentQuestion.question}
+            {currentQuestion?.question ?? "SAvol topilmadi"}
           </h3>
 
           <div className="grid gap-3">
-            {currentQuestion.options.map((option, index) => (
+            {currentQuestion?.options?.map((option: string, index:number) => (
               <motion.button
                 key={index}
                 whileHover={{ scale: 1.05 }}
