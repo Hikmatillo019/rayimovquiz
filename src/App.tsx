@@ -42,33 +42,36 @@ const levels: Level[] = [
 ];
 
 export default function QuizGame() {
-  const [gameStarted, setGameStarted] = useState(false);
+  const [gameStarted, setGameStarted] = useState<boolean>(false);
   const [level, setLevel] = useState<number>(0);
   const [questionIndex, setQuestionIndex] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
   const [timeLeft, setTimeLeft] = useState<number>(30);
-  const [isFinished, setIsFinished] = useState(false);
+  const [isFinished, setIsFinished] = useState<boolean>(false);
 
-  const currentLevel: Level | null = levels[level] ?? null;
-  const currentQuestion: Question | null = currentLevel?.questions?.[questionIndex] ?? null;
+  const currentLevel: Level = levels[level];
+  const currentQuestion: Question = currentLevel.questions[questionIndex];
 
+  // ✅ Audio fayllarni useMemo bilan
   const correctSound = useMemo(() => new Audio("/sounds/correct.mp3"), []);
   const wrongSound = useMemo(() => new Audio("/sounds/wrong.mp3"), []);
   const finishSound = useMemo(() => new Audio("/sounds/finish.mp3"), []);
 
-  const handleNext = useCallback(() => {
-    if (questionIndex < (currentLevel?.questions.length ?? 0) - 1) {
-      setQuestionIndex((prev) => prev + 1);
+  // ✅ Keyingi savol
+  const handleNext = useCallback((): void => {
+    if (questionIndex < currentLevel.questions.length - 1) {
+      setQuestionIndex(prev => prev + 1);
       setTimeLeft(30);
     } else {
       setIsFinished(true);
       finishSound.play();
     }
-  }, [questionIndex, currentLevel?.questions.length, finishSound]);
+  }, [questionIndex, currentLevel, finishSound]);
 
-  const handleAnswer = (index: number) => {
-    if (index === currentQuestion?.answer) {
-      setScore((prev) => prev + 1);
+  // ✅ Javobni tekshirish
+  const handleAnswer = (index: number): void => {
+    if (index === currentQuestion.answer) {
+      setScore(prev => prev + 1);
       correctSound.play();
     } else {
       wrongSound.play();
@@ -76,16 +79,17 @@ export default function QuizGame() {
     handleNext();
   };
 
+  // ✅ Timer
   useEffect(() => {
     if (gameStarted && timeLeft > 0 && !isFinished) {
-      const timer = setTimeout(() => setTimeLeft((prev) => prev - 1), 1000);
+      const timer = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
       return () => clearTimeout(timer);
     } else if (timeLeft === 0) {
       handleNext();
     }
   }, [timeLeft, gameStarted, isFinished, handleNext]);
 
-  const handleRestart = () => {
+  const handleRestart = (): void => {
     setGameStarted(false);
     setLevel(0);
     setQuestionIndex(0);
@@ -94,7 +98,7 @@ export default function QuizGame() {
     setIsFinished(false);
   };
 
-  const handleStartGame = (selectedLevel: number) => {
+  const handleStartGame = (selectedLevel: number): void => {
     setLevel(selectedLevel);
     setGameStarted(true);
   };
@@ -121,7 +125,7 @@ export default function QuizGame() {
         </motion.div>
       ) : !isFinished ? (
         <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="w-full max-w-xl bg-white text-black rounded-2xl shadow-lg p-6">
-          <h2 className="text-2xl font-bold mb-4 text-center">Level: {currentLevel?.name ?? "Unknown"}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-center">Level: {currentLevel.name}</h2>
 
           <div className="h-3 bg-gray-300 rounded-full mb-4">
             <div className="h-3 bg-indigo-500 rounded-full" style={{ width: `${((questionIndex + 1) / currentLevel.questions.length) * 100}%` }}></div>
@@ -129,15 +133,15 @@ export default function QuizGame() {
 
           <div className="text-right text-red-500 font-bold mb-2">⏳ {timeLeft}s</div>
 
-          <h3 className="text-md font-semibold mb-4">{currentQuestion?.question ?? "Savol topilmadi"}</h3>
+          <h3 className="text-md font-semibold mb-4">{currentQuestion.question}</h3>
 
           <div className="grid gap-3">
-            {currentQuestion?.options?.map((option, index) => (
+            {currentQuestion.options.map((option, idx) => (
               <motion.button
-                key={index}
+                key={idx}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => handleAnswer(index)}
+                onClick={() => handleAnswer(idx)}
                 className="w-full bg-indigo-100 text-indigo-800 font-semibold py-2 rounded-lg hover:bg-indigo-200 transition"
               >
                 {option}
@@ -149,7 +153,7 @@ export default function QuizGame() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
           <h2 className="text-4xl font-bold mb-4">🎉 O‘yin Tugadi!</h2>
           <p className="text-xl mb-2">Umumiy ball: {score}</p>
-          <p className="text-lg mb-6">Daraja: {currentLevel?.name}</p>
+          <p className="text-lg mb-6">Daraja: {currentLevel.name}</p>
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
