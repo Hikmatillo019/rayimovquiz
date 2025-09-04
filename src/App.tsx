@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 const levels = [
   {
@@ -63,12 +63,12 @@ const levels = [
           "CSS qo‘shish",
           "API chaqirish",
         ],
-        answer: 2,
+        answer: 0,
       },
       {
         question: "Reactda portal nima uchun ishlatiladi?",
         options: ["Modal yaratish", "API bilan ishlash", "Router sozlash"],
-        answer: 1,
+        answer: 0
       },
       {
         question: "useEffect hook nma qiladi?",
@@ -192,7 +192,7 @@ export default function QuizGame() {
             ⏳ {timeLeft}s
           </div>
 
-          <h3 className="text-nd font-semibold mb-4">
+          <h3 className="text-md font-semibold mb-4">
             {currentQuestion.question}
           </h3>
 
